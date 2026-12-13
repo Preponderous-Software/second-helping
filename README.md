@@ -18,7 +18,7 @@ cd web && python3 -m http.server 8771 --bind 127.0.0.1
 
 Then open http://localhost:8771/. Add `?economy=1` for the low-detail mode.
 
-Keyboard: W A S D or arrows walk, Shift runs, drag to look, E uses, L opens the ledger. Touch: left stick walks, drag looks, tap the yellow button.
+Keyboard: W A S D or arrows walk, Shift runs, drag to look, E uses, L opens the ledger on Day 3, Esc closes a panel. Touch: left stick walks, drag looks, tap the yellow button.
 
 ## Layout
 

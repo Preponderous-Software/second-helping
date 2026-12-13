@@ -1,7 +1,7 @@
 "use strict";
-/* Second Helping's rules: the instant-runoff count and the two days' game
-   logic, with no DOM and no engine, so the same code runs in the page and
-   under node (tests/rules.test.cjs). */
+/* Second Helping's rules: the instant-runoff count, the five days' game
+   logic and the save format, with no DOM and no engine, so the same code runs
+   in the page and under node (tests/rules.test.cjs, tests/saves.test.cjs). */
 (function (root) {
   const PIES = ["apple", "pumpkin", "pecan", "cherry"];
   const NAMES = {apple: "Apple", pumpkin: "Pumpkin", pecan: "Pecan", cherry: "Cherry"};
