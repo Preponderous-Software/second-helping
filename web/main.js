@@ -908,6 +908,7 @@
   $("ledger").addEventListener("click", () => { if (!busy()) ledgerPanel(); });
   $("skip").addEventListener("click", skipPanel);
   $("help").addEventListener("click", () => {
+    if (!$("panel").hidden) { toast("Close this panel first."); return; }
     const desk = "<p>W A S D or arrows: walk. Shift: run. Drag: look. E: use. L: ledger (Day 3). Esc: close.</p>";
     const pad = "<p>Stick: walk. Drag: look. Yellow button: use.</p>";
     panel("Controls", touchFirst ? pad : desk, [{label: "Close", primary: true, run: closePanel}], closePanel);
