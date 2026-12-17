@@ -36,6 +36,8 @@ async function run(name,ctxOpts){
  const open=()=>wait(p,()=>!document.getElementById("panel").hidden);const closed=()=>wait(p,()=>document.getElementById("panel").hidden);
  const ok=async()=>{await p.click("#panel-buttons .primary")};
  const SPOT=-3.6,BELL=[0,-1.7,Math.PI/2];
+ // the controls button must not replace a result panel: its button is the only way on to the next day
+ await p.click("#help");await p.waitForTimeout(100);assert.equal(await p.textContent("#panel-title"),"The blue ribbon","? leaves an open panel alone");assert.match(await p.textContent("#toast"),/Close this panel/);
  // Day 2: The Spoiler
  await ok();await wait(p,()=>__fair.G.day===2&&__fair.G.lab&&!document.getElementById("panel").hidden);await ok();await closed();
  await useAt(pl.apple,SPOT,Math.PI/2);await p.waitForTimeout(150);assert.equal(await p.evaluate(()=>__fair.G.winner),null,"the wrong tower gets no ribbon");
@@ -90,6 +92,7 @@ async function run(name,ctxOpts){
  await p.click("#title-buttons .primary");await wait(p,()=>__fair.G.step==="booth");assert.equal(await p.isVisible("#skip"),true);await shot("14-skip-button");
  const skip=async()=>{await p.click("#skip");await open();await p.click("#panel-buttons .primary")};
  await p.click("#skip");await open();await shot("15-skip-confirm");await p.click("#panel-buttons .btn:last-child");await closed();assert.equal(await p.evaluate(()=>__fair.G.day),1,"keep playing stays put");
+ await p.click("#help");await open();assert.equal(await p.textContent("#panel-title"),"Controls","? opens the controls when no panel is up");await ok();await closed();
  await skip();await wait(p,()=>__fair.G.day===2&&__fair.G.lab&&!document.getElementById("panel").hidden);await ok();await closed();
  await skip();await wait(p,()=>__fair.G.day===3&&__fair.G.sun&&!document.getElementById("panel").hidden);await ok();await closed();
  await visit("Mabel");await p.click("#panel-buttons .primary");await p.click("#panel-buttons .btn:last-child");await wait(p,()=>document.getElementById("panel").hidden);
