@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- On arcade, the page announces how far a visit got (ballot cast, each day finished, the fair finished). No change to play or saves.
+
 ## 0.2.1
 
 No change to the game.

@@ -35,6 +35,8 @@
     door: null,         // the door being talked to
   };
 
+  // Tells the page how far this visit got; arcade counts it without saying who.
+  const reached = (id) => { try { window.dispatchEvent(new CustomEvent("arcade:reached", {detail: id})); } catch (e) {} };
   const loadSave = () => R.parseSave(StrataKit.store.get(SAVE_KEY));
   function writeSave() {
     if (G.sun) G.met = [...G.sun.met];
@@ -55,7 +57,7 @@
     canvas.focus({preventScroll: true});
   }
   function nextDayButton() {
-    return {label: `On to Day ${G.day + 1}`, primary: true, run: () => { const n = G.day + 1; closePanel(); fadeTo(() => startDay(n)); }};
+    return {label: `On to Day ${G.day + 1}`, primary: true, run: () => { const n = G.day + 1; reached(`day-${G.day}-done`); closePanel(); fadeTo(() => startDay(n)); }};
   }
   /* Skipping never touches the ledger, and a count that has started finishes first. */
   function skipPanel() {
@@ -340,6 +342,7 @@
   }
   function castBallot() {
     closePanel();
+    reached("ballot-cast");
     const s = G.sat = R.saturday(G.myBallot.slice());
     makeSlips(s.ballots.map((b) => b[0]), s.you, 13);
     syncSaturday(true);
@@ -673,7 +676,7 @@
       G.winner = w; celebrate(w); goal(`Apple gained votes and lost to ${NAMES[w]}.`);
       panel("Apple gained votes and lost", `<p>Moving two ballots from Cherry dropped it below Pecan, so Cherry went out first. Cherry's fans prefer Pecan, and Pecan won 11 to 10.</p>${table}
         <p>Who goes out first can decide the result. This is rare in real elections, but no voting method avoids every problem.</p>`,
-        [{label: "Finish the fair", primary: true, run: finish}]);
+        [{label: "Finish the fair", primary: true, run: () => { reached("fair-finished"); finish(); }}]);
     });
   }
   function finish() {
