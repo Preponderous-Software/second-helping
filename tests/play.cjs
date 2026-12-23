@@ -5,6 +5,10 @@ const wait=(p,fn,arg,ms=40000)=>p.waitForFunction(fn,arg,{timeout:ms,polling:100
 async function run(name,ctxOpts){
  const b=await chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]});
  const c=await b.newContext(ctxOpts);const p=await c.newPage();const errs=[];
+ // the arcade's play milestones, as the page announces them
+ await c.addInitScript(()=>{window.__reached=[];addEventListener("arcade:reached",e=>window.__reached.push(e.detail))});
+ const milestones=async(want,where)=>require("assert").deepStrictEqual(await p.evaluate(()=>window.__reached),want,`${name}: milestones ${where}`);
+ const done=["ballot-cast","day-1-done","day-2-done","day-3-done","day-4-done"];
  p.on("pageerror",e=>errs.push(e.message));p.on("console",m=>{if(m.type()==="error"&&!/fonts\.g|ERR_|Failed to load resource/.test(m.text()))errs.push(m.text())});
  const shot=n=>p.screenshot({path:`${OUT}/${name}-${n}.png`});
  await p.goto(BASE+"?economy=1");await wait(p,()=>window.__fair&&!document.getElementById("title").hidden,null,60000);
@@ -19,7 +23,7 @@ async function run(name,ctxOpts){
  const useAt=async(x,z,yaw,pitch=0.04)=>{await p.evaluate(([x,z,y,q])=>{__fair.tp(x,z,y,q);return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))},[x,z,yaw,pitch]);await wait(p,()=>__fair.use());await p.evaluate(()=>__fair.act())};
  await useAt(-4.1,11,0);await wait(p,()=>!document.getElementById("panel").hidden);
  for(const pie of ["pecan","apple","cherry","pumpkin"])await p.click(`.pick[data-pie=${pie}]`);
- await shot("3-ballot");await p.click("#panel-buttons .primary");
+ await shot("3-ballot");await milestones([],"before the ballot is cast");await p.click("#panel-buttons .primary");await milestones(done.slice(0,1),"after the ballot");
  await p.evaluate(()=>__fair.tp(0,0.3,Math.PI/2));await wait(p,()=>__fair.G.step==="count");await p.click("#panel-buttons .primary");
  await p.evaluate(()=>__fair.tp(0,-2,Math.PI/2,0.02));await p.waitForTimeout(700);await shot("4-towers");
  // a wrong pull is refused
@@ -37,6 +41,7 @@ async function run(name,ctxOpts){
  const ok=async()=>{await p.click("#panel-buttons .primary")};
  const SPOT=-3.6,BELL=[0,-1.7,Math.PI/2];
  // Day 2: The Spoiler
+ await milestones(done.slice(0,1),"before leaving day 1");
  await ok();await wait(p,()=>__fair.G.day===2&&__fair.G.lab&&!document.getElementById("panel").hidden);await ok();await closed();
  await useAt(pl.apple,SPOT,Math.PI/2);await p.waitForTimeout(150);assert.equal(await p.evaluate(()=>__fair.G.winner),null,"the wrong tower gets no ribbon");
  await useAt(pl.pumpkin,SPOT,Math.PI/2);await open();await p.waitForTimeout(400);await shot("d2-1-old-rule");console.log(await p.textContent("#panel-title"));await ok();await closed();
@@ -44,6 +49,7 @@ async function run(name,ctxOpts){
  await useAt(pl.apple,SPOT,Math.PI/2);await open();console.log(await p.textContent("#panel-title"));await ok();await closed();
  await useAt(pl.pumpkin,SPOT,Math.PI/2);await wait(p,()=>__fair.G.lab.bell);await useAt(...BELL);await open();console.log(await p.textContent("#panel-title"),"|",await p.textContent("#panel-body"));await p.waitForTimeout(400);await shot("d2-3-ranked");
  // Day 3: The Doors
+ await milestones(done.slice(0,2),"after day 1");
  await ok();await wait(p,()=>__fair.G.mode==="sun"&&!document.getElementById("panel").hidden);await p.waitForTimeout(800);await shot("7-sunday");await ok();
  const door=n=>p.evaluate(n=>{const R=window.Rules;const i=R.DOORS.findIndex(d=>d.name===n);const h=__fair.S.houses.find(h=>h.door===i);return{x:h.stand.x,z:h.stand.z}},n);
  const visit=async n=>{const d=await door(n);const yaw=await p.evaluate(d=>{const h=__fair.S.houses.find(h=>Math.hypot(h.stand.x-d.x,h.stand.z-d.z)<.01);return Math.atan2(h.fr.f[2],h.fr.f[0])},d);await useAt(d.x,d.z,yaw);await wait(p,()=>!document.getElementById("panel").hidden)};
@@ -55,6 +61,7 @@ async function run(name,ctxOpts){
  await p.keyboard.press("l");await wait(p,()=>!document.getElementById("panel").hidden);await p.waitForTimeout(100);await shot("9-ledger");await p.keyboard.press("Escape");
  await useAt(0,-1.7,Math.PI/2,0.0);await p.waitForTimeout(2600);await shot("10-count");await wait(p,()=>__fair.G.step==="result");console.log(await p.textContent("#panel-body"));await p.waitForTimeout(700);await shot("11-pecan-wins");
  // Day 4: The Short Ballot
+ await milestones(done.slice(0,3),"after day 2");
  await ok();await wait(p,()=>__fair.G.day===4&&__fair.G.sat&&!document.getElementById("panel").hidden);await ok();await closed();
  await p.evaluate(()=>__fair.tp(0,-2,Math.PI/2,0.02));await p.waitForTimeout(400);await shot("d4-1-start");
  const CRATE=[5.9,-4.2,Math.PI/2];let g4=0,crateShot=false,bars=new Set();
@@ -72,13 +79,14 @@ async function run(name,ctxOpts){
  await useAt(5.9,-4,Math.PI/2);await open();await p.waitForTimeout(300);await shot("d4-3-read-crate");await ok();await closed();
  await useAt(...BELL);await open();console.log(await p.textContent("#panel-title"));await p.waitForTimeout(400);await shot("d4-4-recount");
  // Day 5: The Paradox
+ await milestones(done.slice(0,4),"after day 3");
  await ok();await wait(p,()=>__fair.G.day===5&&__fair.G.lab&&!document.getElementById("panel").hidden);await ok();await closed();
  await useAt(...BELL);await open();console.log(await p.textContent("#panel-title"));await ok();await closed();
  const sw=async pie=>{await useAt(pl[pie],SPOT,Math.PI/2);await p.waitForTimeout(40)};
  await sw("cherry");await sw("pecan");await useAt(...BELL);await open();console.log(await p.textContent("#panel-title"));await ok();await closed();
  await sw("cherry");await sw("cherry");await p.evaluate(()=>__fair.tp(0,-2,Math.PI/2,0.02));await p.waitForTimeout(600);await shot("d5-1-switched");
  await useAt(...BELL);await open();console.log(await p.textContent("#panel-title"),"|",await p.evaluate(()=>__fair.G.winner));assert.equal(await p.evaluate(()=>__fair.G.winner),"pecan");await p.waitForTimeout(500);await shot("d5-2-paradox");
- await ok();await wait(p,()=>__fair.G.mode==="end");await p.waitForTimeout(200);await shot("12-end");
+ await milestones(done,"before finishing the fair");await ok();await wait(p,()=>__fair.G.mode==="end");await milestones([...done,"fair-finished"],"after finishing");await p.waitForTimeout(200);await shot("12-end");
  // saves: this game's own, then the old two-day format a player may still hold
  await p.reload();await wait(p,()=>window.__fair&&!document.getElementById("title").hidden,null,60000);console.log("after reload:",await p.textContent("#title-buttons"));
  assert(/Continue: Day 5/.test(await p.textContent("#title-buttons")));
@@ -97,6 +105,7 @@ async function run(name,ctxOpts){
  await skip();await wait(p,()=>__fair.G.day===4&&__fair.G.sat&&!document.getElementById("panel").hidden);await p.click("#skip");await p.waitForTimeout(100);assert.match(await p.textContent("#toast"),/Close this panel/);await ok();await closed();
  await skip();await wait(p,()=>__fair.G.day===5&&__fair.G.lab&&!document.getElementById("panel").hidden);await ok();await closed();
  await p.click("#skip");await open();await p.click("#panel-buttons .primary");await wait(p,()=>__fair.G.mode==="end");assert.equal(await p.isVisible("#skip"),false);
+ await milestones([],"after skipping through every day");
  const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem("second-helping.v1")));assert.equal(saved.reached,5);assert.equal(saved.met.length>0,true,"the ledger survives skipping");
  console.log(name,"overflow",await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),"errors",errs);await b.close();if(errs.length)process.exit(1)}
 (async()=>{await run("desktop",{viewport:{width:1280,height:720}});await run("phone",{viewport:{width:390,height:844},hasTouch:true,isMobile:true})})().catch(e=>{console.error(e);process.exit(1)});

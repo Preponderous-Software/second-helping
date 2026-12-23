@@ -40,6 +40,8 @@ node tests/play.cjs <screenshot-dir>   # needs the server running; plays all fiv
 
 Any day can be picked from the title screen, and **Skip day** moves on during play. Neither touches the ledger.
 
+On arcade, the page announces how far a visit got as an `arcade:reached` event, which arcade counts without saying who: `ballot-cast`, `day-1-done` to `day-4-done` and `fair-finished`. Skipping a day announces nothing.
+
 Playtest evidence lives in [docs/playtests](docs/playtests).
 
 Releases are cut by the fleet's release automation from version tags; the arcade keeps deploying `main`. See [docs/RELEASING.md](docs/RELEASING.md).
