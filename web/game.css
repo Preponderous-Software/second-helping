@@ -81,6 +81,8 @@ body.touch #held { width:168px; bottom:calc(20px + var(--sab)) }
 
 #title { position:fixed; inset:0; display:grid; align-items:end; background:linear-gradient(to top,rgba(23,47,140,.88),rgba(23,47,140,.25) 62%,transparent); color:#FFF6CF; z-index:9;
   padding:24px max(20px,var(--sar)) calc(30px + var(--sab)) max(20px,var(--sal)) }
+/* Upright on a phone the title stands in front of the fair's sign, which is the same yellow on blue: cover more of it. */
+@media (max-width:640px) and (orientation:portrait) { #title { background:linear-gradient(to top,rgba(23,47,140,.94),rgba(23,47,140,.9) 72%,rgba(23,47,140,.2) 90%,transparent) } }
 .title-inner { display:grid; gap:10px; max-width:560px; margin-left:clamp(0px,6vw,80px) }
 .eyebrow { font:700 .8125rem var(--tally); letter-spacing:.08em; text-transform:uppercase }
 #title h1 { font:400 clamp(3rem,10vw,5.5rem)/.98 var(--display); color:var(--butter) }
